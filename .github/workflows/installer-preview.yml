@@ -1,0 +1,49 @@
+name: installer-preview
+on:
+  push:
+    paths:
+      - 'install/**'
+      - '.github/workflows/installer-preview.yml'
+  pull_request:
+    paths:
+      - 'install/**'
+      - '.github/workflows/installer-preview.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Test browser-launch behavior
+        run: python3 -m unittest discover -s install/tests -v
+      - name: Validate POSIX scripts
+        run: |
+          sh -n install/linux/aegis
+          sh -n install/scripts/build-deb.sh
+      - name: Build Debian preview package
+        run: |
+          sh install/scripts/build-deb.sh dist
+          dpkg-deb --info dist/aegis-workspace_0.1.0_all.deb
+          dpkg-deb --contents dist/aegis-workspace_0.1.0_all.deb
+      - name: Package unsigned Windows launcher sources
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile, ZIP_DEFLATED
+          with ZipFile('dist/aegis-windows-launcher-0.1.0.zip', 'w', ZIP_DEFLATED) as z:
+              for file in sorted(Path('install/windows').glob('*.cmd')):
+                  z.write(file, file.name)
+              z.write('install/README.md', 'README.md')
+          PY
+      - name: Record checksums
+        run: cd dist && sha256sum *.deb *.zip > SHA256SUMS
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: aegis-installer-preview
+          path: dist/
+          if-no-files-found: error
+          retention-days: 30

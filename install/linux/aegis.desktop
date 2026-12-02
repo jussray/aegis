@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Aegis Security Workspace
+Comment=Open the Aegis cloud security workspace
+Exec=/usr/bin/aegis
+Icon=security-high
+Terminal=false
+Categories=Network;Security;
