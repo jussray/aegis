@@ -16,6 +16,8 @@ jobs:
           persist-credentials: false
       - run: ruby scripts/check-policy.rb
       - run: ruby scripts/test-policy.rb
+      - name: Verify recovered public front door without deploying
+        run: node --test scripts/test-public-front-door.mjs
   settings:
     if: (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
