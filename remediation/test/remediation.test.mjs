@@ -15,7 +15,11 @@ import { createReceipt, validateReceipt, computeEvidenceHash } from "../src/rece
 import { runRemediation, RUN_AT } from "../src/remediate.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const INPUTS = join(here, "..", "..", "..", "ecosystem-build-20261202", "cyber-engines");
+// Inputs are vendored under fixtures/ (real Protect Me 2 + Sarissa engine
+// outputs from the 2026-12-02 lifecycle run) so this suite is self-contained
+// in any clean clone — it previously read a sibling workspace path that only
+// existed on the original build seat, failing 6 of 9 tests anywhere else.
+const INPUTS = join(here, "fixtures");
 const readJson = (p) => JSON.parse(readFileSync(p, "utf8"));
 
 function loadInputs() {
