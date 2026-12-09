@@ -26,8 +26,13 @@ jobs:
         run: |
           set -euo pipefail
           test -n "$GH_TOKEN" || { echo "UNVERIFIED: read token missing"; exit 1; }
-          for endpoint in vulnerability-alerts automated-security-fixes; do
-            response=$(gh api "repos/$GITHUB_REPOSITORY/$endpoint" -i) || { echo "UNVERIFIED or disabled: $endpoint"; exit 1; }
-            printf '%s\n' "$response" | grep -Eq '^HTTP/[^ ]+ 204([[:space:]]|$)' || { echo "UNVERIFIED: $endpoint"; exit 1; }
-            echo "VERIFIED enabled: $endpoint"
-          done
+          alerts=$(gh api "repos/$GITHUB_REPOSITORY/vulnerability-alerts" -i 2>/dev/null) || { echo "UNVERIFIED or disabled: vulnerability-alerts"; exit 1; }
+          printf '%s\n' "$alerts" | grep -Eq '^HTTP/[^ ]+ 204([[:space:]]|$)' || { echo "UNVERIFIED: vulnerability-alerts"; exit 1; }
+          echo "VERIFIED enabled: vulnerability-alerts"
+          # This GET returns JSON, unlike the 204 vulnerability-alerts endpoint.
+          if ! gh api "repos/$GITHUB_REPOSITORY/automated-security-fixes" 2>/dev/null |
+            jq -es 'length == 1 and (.[0] | type == "object" and .enabled == true and .paused == false)' >/dev/null 2>&1; then
+            echo "UNVERIFIED, disabled or paused: automated-security-fixes"
+            exit 1
+          fi
+          echo "VERIFIED enabled: automated-security-fixes"
