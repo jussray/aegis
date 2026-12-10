@@ -13,6 +13,11 @@ jobs:
     outputs:
       archive_sha256: ${{ steps.archive.outputs.sha256 }}
     steps:
+      - name: Reject public package release
+        env:
+          REPOSITORY_PRIVATE: ${{ github.event.repository.private }}
+        run: |
+          test "$REPOSITORY_PRIVATE" = "true" || { echo "Public repository distribution is disabled"; exit 1; }
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
