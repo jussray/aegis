@@ -1,0 +1,52 @@
+name: installer-validation
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Test remediation CLI
+        run: |
+          node --version
+          npm test
+          npm run install:smoke
+      - name: Test desktop launcher
+        run: |
+          python3 -m unittest discover -s install/tests -v
+          sh -n install/linux/aegis-workspace
+          sh -n install/scripts/build-deb.sh
+      - name: Verify desktop package and CLI coexistence
+        run: |
+          set -eu
+          sh install/scripts/build-deb.sh dist
+          pkg=dist/aegis-workspace_0.1.0_all.deb
+          dpkg-deb --info "$pkg"
+          dpkg-deb --contents "$pkg"
+          stage=$(mktemp -d)
+          dpkg-deb -x "$pkg" "$stage"
+          test -x "$stage/usr/bin/aegis-workspace"
+          test ! -e "$stage/usr/bin/aegis"
+          grep -Fx 'Exec=/usr/bin/aegis-workspace' "$stage/usr/share/applications/aegis-workspace.desktop"
+          cmp install/linux/aegis-workspace "$stage/usr/bin/aegis-workspace"
+          sha256sum "$pkg"
+      - name: Validate Windows preview source packaging
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile, ZIP_DEFLATED
+          paths = sorted(Path('install/windows').glob('*.cmd'))
+          assert len(paths) == 2
+          with ZipFile('dist/aegis-windows-launcher-preview.zip', 'w', ZIP_DEFLATED) as z:
+              for p in paths:
+                  z.write(p, p.name)
+          with ZipFile('dist/aegis-windows-launcher-preview.zip') as z:
+              assert z.testzip() is None
+          PY
+      # No public artifact upload or release. Customer entitlement is a separate gate.
