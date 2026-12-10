@@ -4,26 +4,9 @@ Defensive, owner-authorized security review, hardening and incident triage. Star
 
 This repository ships a Markdown skill, not a running service or container. Dependabot is the primary updater; additional ecosystem and Renovate examples are inactive. Release workflows build a source archive once, generate SBOMs from those bytes, attest and verify before publication. Repository settings and runtime evidence remain separate gates.
 
-## Install
+## Customer installation
 
-The remediation engine under `remediation/` is installable as a Node CLI.
-Requires Node.js >= 20. Zero runtime dependencies.
-
-```sh
-git clone https://github.com/jussray/aegis.git
-cd aegis
-npm install
-npm link            # puts the `aegis` CLI on your PATH
-aegis --help
-aegis --p2 <p2-receipts.json> --assessments <sarissa-assessments.json> \
-      --sarissa-receipts <sarissa-receipts.json> --out <output-dir>
-npm run install:smoke    # clean-room proof: pack, install into a
-                         # scratch consumer dir, run the installed CLI
-npm test                 # remediation engine tests
-```
-
-Aegis emits work orders and proposals only — it never applies a patch,
-and every receipt it writes carries `authorizationGranted: false`.
+Customer installation materials and software distribution are intended for authenticated accounts with a verified product entitlement. JussPay is the designated billing authority. Customer download availability has not yet been verified. This public overview is not an installation or access grant. Existing security policies and evidence requirements remain in force.
 
 ## Version registry
 
