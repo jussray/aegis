@@ -66,20 +66,9 @@ derived, not executed), BLOCKED → BLOCKED.
 file and key NAMES only. The patch template carries the three
 `EXPO_PUBLIC_` names with empty values.
 
-## Run
+## Customer access
 
-```sh
-node src/cli.mjs \
-  --p2 <p2-receipts.json> \
-  --assessments <sarissa-assessments.json> \
-  --sarissa-receipts <sarissa-receipts.json> \
-  --out output
-npm test   # node --test test/*.test.mjs
-```
-
-Deterministic: a fixed run timestamp (`RUN_AT` in `src/remediate.mjs`)
-and stable ordering make re-runs on unchanged inputs byte-identical —
-verified in the test suite and by file diff.
+Execution and installation instructions are intended for authenticated customers with a verified product entitlement. Distribution is not yet verified or open. This public document grants no operational authority.
 
 ## Guard
 

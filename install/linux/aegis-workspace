@@ -1,0 +1,9 @@
+#!/bin/sh
+set -eu
+url='https://www.aegis.jussco.company/'
+for browser in microsoft-edge microsoft-edge-stable google-chrome google-chrome-stable chromium chromium-browser; do
+  if command -v "$browser" >/dev/null 2>&1; then exec "$browser" "--app=$url"; fi
+done
+if command -v xdg-open >/dev/null 2>&1; then exec xdg-open "$url"; fi
+printf '%s\n' 'Aegis requires an installed web browser.' >&2
+exit 1

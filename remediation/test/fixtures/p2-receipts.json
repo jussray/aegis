@@ -1,0 +1,112 @@
+[
+  {
+    "application": "founder-control-room",
+    "repository": "jussray/founder-control-room",
+    "commitSHA": "99bd2e1b1205b4cbcf62d11602f496124ba2eb25",
+    "criterion": "tracked-env-files",
+    "observedAt": "2026-12-02T13:17:35.372Z",
+    "evidenceSource": "git ls-files: 1 tracked env file(s) found: .env.local.example",
+    "status": "VERIFIED",
+    "authorizationGranted": false,
+    "evidenceHash": "5b1a7d4f53c803f23dd4be63d0810ccfb842d9eb03dd4955d40557d39484c602"
+  },
+  {
+    "application": "founder-control-room",
+    "repository": "jussray/founder-control-room",
+    "commitSHA": "99bd2e1b1205b4cbcf62d11602f496124ba2eb25",
+    "criterion": "security-headers-posture",
+    "observedAt": "2026-12-02T13:17:35.372Z",
+    "evidenceSource": "config scan: security-header terms [content-security-policy, x-frame-options, x-content-type-options, referrer-policy, permissions-policy, strict-transport-security] in public/_headers, src/http/middleware/security.ts; live response headers NOT probed, so posture is inferred from configuration only",
+    "status": "INFERRED",
+    "authorizationGranted": false,
+    "evidenceHash": "4a84f224d666c1f91bde860d89627da40388c510e45a3d0d5a645a3b1a98924d"
+  },
+  {
+    "application": "founder-control-room",
+    "repository": "jussray/founder-control-room",
+    "commitSHA": "99bd2e1b1205b4cbcf62d11602f496124ba2eb25",
+    "criterion": "dependency-lockfile-presence",
+    "observedAt": "2026-12-02T13:17:35.372Z",
+    "evidenceSource": "git ls-files: lockfile(s) tracked: package-lock.json, tools/zapier/package-lock.json",
+    "status": "VERIFIED",
+    "authorizationGranted": false,
+    "evidenceHash": "6fa6bc48d8a561d1aafe5d48a920c5e7f718352d6bc6cfa804eafda1e2afc26c"
+  },
+  {
+    "application": "founder-control-room",
+    "repository": "jussray/founder-control-room",
+    "commitSHA": "99bd2e1b1205b4cbcf62d11602f496124ba2eb25",
+    "criterion": "dependency-risky-patterns",
+    "observedAt": "2026-12-02T13:17:35.372Z",
+    "evidenceSource": "static scan: scanned 6 package.json file(s): 0 wildcard/latest dependency range(s); 0 lifecycle script(s) [none]; 1 non-test source file(s) using eval() (first 400 source files scanned)",
+    "status": "VERIFIED",
+    "authorizationGranted": false,
+    "evidenceHash": "c0424f0afa3ce41288ee14e3d3b45c773323a6cfd8aca0f4095cb596cc6ae5a2"
+  },
+  {
+    "application": "founder-control-room",
+    "repository": "jussray/founder-control-room",
+    "commitSHA": "99bd2e1b1205b4cbcf62d11602f496124ba2eb25",
+    "criterion": "route-registry-alignment",
+    "observedAt": "2026-12-02T13:17:35.372Z",
+    "evidenceSource": "registry v0.1.1 (2026-12-02T13:16:44.910Z): 1 declared host(s) checked: foundercontrolroom.org -> UNREGISTERED; UNREGISTERED: foundercontrolroom.org",
+    "status": "VERIFIED",
+    "authorizationGranted": false,
+    "evidenceHash": "d524f62be7caba18f7c318bf4a4fd024f9a4d79119382ef9b8594b104434bed4"
+  },
+  {
+    "application": "sekret-bip",
+    "repository": "jussray/Sekret-Bip",
+    "commitSHA": "b3e9db2e4e38a3542ce4d9b3991ac44a34d5b85c",
+    "criterion": "tracked-env-files",
+    "observedAt": "2026-12-02T13:17:37.534Z",
+    "evidenceSource": "git ls-files: 1 tracked env file(s) found: .env.production",
+    "status": "VERIFIED",
+    "authorizationGranted": false,
+    "evidenceHash": "84bc8f95d88f0d0f9a3d9f2e22f27f0b77743f919e02af20244f8a921fd68fe8"
+  },
+  {
+    "application": "sekret-bip",
+    "repository": "jussray/Sekret-Bip",
+    "commitSHA": "b3e9db2e4e38a3542ce4d9b3991ac44a34d5b85c",
+    "criterion": "security-headers-posture",
+    "observedAt": "2026-12-02T13:17:37.534Z",
+    "evidenceSource": "config scan: security-header terms [content-security-policy, strict-transport-security, x-frame-options, x-content-type-options, referrer-policy] in public/_headers, vercel.json; live response headers NOT probed, so posture is inferred from configuration only",
+    "status": "INFERRED",
+    "authorizationGranted": false,
+    "evidenceHash": "713891e057d9791a253189a64b633c1920b5a202cf6cd6e5339646441f030422"
+  },
+  {
+    "application": "sekret-bip",
+    "repository": "jussray/Sekret-Bip",
+    "commitSHA": "b3e9db2e4e38a3542ce4d9b3991ac44a34d5b85c",
+    "criterion": "dependency-lockfile-presence",
+    "observedAt": "2026-12-02T13:17:37.534Z",
+    "evidenceSource": "git ls-files: lockfile(s) tracked: package-lock.json, tools/figma-vibe-builder/package-lock.json",
+    "status": "VERIFIED",
+    "authorizationGranted": false,
+    "evidenceHash": "32970ec63f2bfac959d839ce617dfbadfa205eb9a5438e235e0307292d097f54"
+  },
+  {
+    "application": "sekret-bip",
+    "repository": "jussray/Sekret-Bip",
+    "commitSHA": "b3e9db2e4e38a3542ce4d9b3991ac44a34d5b85c",
+    "criterion": "dependency-risky-patterns",
+    "observedAt": "2026-12-02T13:17:37.534Z",
+    "evidenceSource": "static scan: scanned 3 package.json file(s): 0 wildcard/latest dependency range(s); 0 lifecycle script(s) [none]; 0 non-test source file(s) using eval() (first 400 source files scanned)",
+    "status": "VERIFIED",
+    "authorizationGranted": false,
+    "evidenceHash": "71009fd50a6f9eff83a3f1cc2128c55cb2525901f0768e74ee413a24f98e5aa3"
+  },
+  {
+    "application": "sekret-bip",
+    "repository": "jussray/Sekret-Bip",
+    "commitSHA": "b3e9db2e4e38a3542ce4d9b3991ac44a34d5b85c",
+    "criterion": "route-registry-alignment",
+    "observedAt": "2026-12-02T13:17:37.534Z",
+    "evidenceSource": "registry v0.1.1 (2026-12-02T13:16:44.910Z): 2 declared host(s) checked: api.sekretbip.net -> sekret-backend; sekretbip.net -> sekret-backend",
+    "status": "VERIFIED",
+    "authorizationGranted": false,
+    "evidenceHash": "b0b8574dfdb7a25098050511c349c8ea1cfb54bacf52bb453bd912fc979d4efb"
+  }
+]
