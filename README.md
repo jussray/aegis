@@ -1,4 +1,21 @@
-# Aegis
+# Aegis | Defensive Security Review, Hardening & Incident Triage
+
+**Security hardening and incident-triage guidance for owner-authorized systems.**
+
+Aegis is the defensive remediation layer of the Juss & Co. cybersecurity portfolio. It provides versioned security review procedures, preflight safeguards, evidence requirements and a vulnerability-reporting policy for teams reviewing their own software.
+
+| Security domain | Documented scope |
+|---|---|
+| Application security | Owner-authorized source review and hardening guidance |
+| Secure development | Dependency, secrets and CI/CD control targets |
+| Incident triage and recovery | Evidence collection, remediation and rollback procedures |
+| Supply-chain assurance | Source archive provenance, SBOM and attestation verification procedures |
+
+**Who it serves:** application security teams, developers and incident-response control owners.
+
+**Security boundary:** Aegis currently ships a Markdown skill and supporting procedures, not an installed scanner, deployed response service or staffed SOC. Documented control targets require independent verification; no production access or operational authorization is implied.
+
+---
 
 Defensive, owner-authorized security review, hardening and incident triage. Start with [skill v1](skill%20v1) and [invocation](invocation); use the [preflight supplement](docs/preflight.md) and [Domain 5/10 evidence procedure](docs/evidence.md). See [security policy](SECURITY.md).
 
