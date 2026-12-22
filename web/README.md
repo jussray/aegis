@@ -1,0 +1,10 @@
+# Aegis public Worker (source-only candidate)
+Reconstructed public web surface from the existing public Worker deployment df65507e-a884-47cb-84b1-f5e8db0127e8 at version f2013464-30b0-4461-b1c7-897b26a8ebc9; exact public WebP bytes retained and verified by SHA-256. Base main 2f12470331c4ad4601da375a286c5bfa44ac80cb. No changes to provider configuration or private security runtime. No credentials, data collection, new integrations or account activation. Existing invitation template, status and GET/HEAD-only boundaries are maintained; future provider mapping must be separately reviewed and verified. Run npm test. For browser preview use node web/preview.mjs; this serves only locally.
+
+## Makeover iteration
+Founder rejected the first reference-derived composition. The second source design creates an original luminous angular sanctuary and shield emblem in SVG with no external asset request, centered full-screen environment, ice-glass controls, new typography and focused access journey. Old public artwork remains reachable for continuity, not used as the new principal visual. Visual acceptance remains founder-gated.
+
+## Greek cinematic iteration
+Founder requested a Greek-derived original environment after rejecting the flat SVG. Rendered offline with Blender 4.3.2 Cycles CPU from original procedural geometry (fluted Doric shafts, marble pavement and pediment, bronze braziers and glass security portal), physical lights and volumetric haze. Reproducible renderer: web/art/render-sanctuary.py; static WebP source asset is served without external requests. Original public route assets and security behavior remain preserved. Visual acceptance is still required.
+
+The final render refines the lunar surface, procedural sky, reduced haze, physical amber/ice lighting and 128-sample Cycles pass. This installed Blender lacks OIDN, so `web/art/prepare-sanctuary.sh` applies reproducible NLMeans to the original render before WebP encoding, never to CI screenshots. Local mobile header is compact; hosted browser tests now require the initial CTA be fully visible at 390×844.
