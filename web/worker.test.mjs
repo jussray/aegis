@@ -15,7 +15,8 @@ const home=await (await request('/')).text();for(const anchor of ['home','comman
 const invite=await request('/signup/invitation-request');assert.equal(invite.headers.get('content-disposition'),'attachment; filename="aegis-invitation-request.txt"');assert.equal(await invite.text(),'AEGIS — INVITATION REQUEST TEMPLATE\n\nNo information has been submitted. This file is a template only; it is not an account or invitation.\n\nShare through your existing authorized administrator channel. Do not include credentials, tokens or private security evidence.\n\nRequested role: [role]\nAuthorized scope: [scope]\nReason for request: [reason]\n');
 for(const p of ['/welcome','/signup','/login','/workspace']){const html=await (await request(p)).text();assert.doesNotMatch(html,/<form|<input|<textarea/);assert.match(html,/name="robots"/);}
 });
-test('original sanctuary is primary on every public journey screen; legacy artwork remains available',async()=>{
+test('original Greek sanctuary is primary on every public journey screen; legacy artwork remains available',async()=>{
+ const greek=await request('/assets/greek-sanctuary.webp');assert.equal(greek.status,200);assert.equal(greek.headers.get('content-type'),'image/webp');assert.equal(createHash('sha256').update(Buffer.from(await greek.arrayBuffer())).digest('hex'),'bd77b8e31c0aec5732fadebb6dac39810f5d49fa9c83992cc538ddb00c6e47bc');
  const art=await request('/assets/sanctuary.svg');assert.equal(art.status,200);assert.match(art.headers.get('content-type'),/image\/svg\+xml/);const svg=await art.text();assert.match(svg,/<svg/);assert.doesNotMatch(svg,/<script|<foreignObject|<image/);
- for(const route of ['/','/welcome','/signup','/login','/workspace']){const html=await (await request(route)).text();assert.match(html,/src="\/assets\/sanctuary\.svg"/);assert.doesNotMatch(html,/src="\/assets\/(guardian|horizon|citadel)\.webp"/);}
+ for(const route of ['/','/welcome','/signup','/login','/workspace']){const html=await (await request(route)).text();assert.match(html,/src="\/assets\/greek-sanctuary\.webp"/);assert.doesNotMatch(html,/src="\/assets\/(guardian|horizon|citadel)\.webp"/);}
 });

@@ -3,3 +3,6 @@ Reconstructed public web surface from the existing public Worker deployment df65
 
 ## Makeover iteration
 Founder rejected the first reference-derived composition. The second source design creates an original luminous angular sanctuary and shield emblem in SVG with no external asset request, centered full-screen environment, ice-glass controls, new typography and focused access journey. Old public artwork remains reachable for continuity, not used as the new principal visual. Visual acceptance remains founder-gated.
+
+## Greek cinematic iteration
+Founder requested a Greek-derived original environment after rejecting the flat SVG. Rendered offline with Blender 4.3.2 Cycles CPU from original procedural geometry (fluted Doric shafts, marble pavement and pediment, bronze braziers and glass security portal), physical lights and volumetric haze. Reproducible renderer: web/art/render-sanctuary.py; static WebP source asset is served without external requests. Original public route assets and security behavior remain preserved. Visual acceptance is still required.
