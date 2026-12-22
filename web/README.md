@@ -1,2 +1,5 @@
 # Aegis public Worker (source-only candidate)
 Reconstructed public web surface from the existing public Worker deployment df65507e-a884-47cb-84b1-f5e8db0127e8 at version f2013464-30b0-4461-b1c7-897b26a8ebc9; exact public WebP bytes retained and verified by SHA-256. Base main 2f12470331c4ad4601da375a286c5bfa44ac80cb. No changes to provider configuration or private security runtime. No credentials, data collection, new integrations or account activation. Existing invitation template, status and GET/HEAD-only boundaries are maintained; future provider mapping must be separately reviewed and verified. Run npm test. For browser preview use node web/preview.mjs; this serves only locally.
+
+## Makeover iteration
+Founder rejected the first reference-derived composition. The second source design creates an original luminous angular sanctuary and shield emblem in SVG with no external asset request, centered full-screen environment, ice-glass controls, new typography and focused access journey. Old public artwork remains reachable for continuity, not used as the new principal visual. Visual acceptance remains founder-gated.
