@@ -16,7 +16,7 @@ const invite=await request('/signup/invitation-request');assert.equal(invite.hea
 for(const p of ['/welcome','/signup','/login','/workspace']){const html=await (await request(p)).text();assert.doesNotMatch(html,/<form|<input|<textarea/);assert.match(html,/name="robots"/);}
 });
 test('original Greek sanctuary is primary on every public journey screen; legacy artwork remains available',async()=>{
- const greek=await request('/assets/greek-sanctuary.webp');assert.equal(greek.status,200);assert.equal(greek.headers.get('content-type'),'image/webp');assert.equal(createHash('sha256').update(Buffer.from(await greek.arrayBuffer())).digest('hex'),'bd77b8e31c0aec5732fadebb6dac39810f5d49fa9c83992cc538ddb00c6e47bc');
+ const greek=await request('/assets/greek-sanctuary.webp');assert.equal(greek.status,200);assert.equal(greek.headers.get('content-type'),'image/webp');assert.equal(createHash('sha256').update(Buffer.from(await greek.arrayBuffer())).digest('hex'),'a2c990a924a7d505065f58dc6ca3ef57401300a1a0efa33ffe15b23b9744e4c6');
  const art=await request('/assets/sanctuary.svg');assert.equal(art.status,200);assert.match(art.headers.get('content-type'),/image\/svg\+xml/);const svg=await art.text();assert.match(svg,/<svg/);assert.doesNotMatch(svg,/<script|<foreignObject|<image/);
  for(const route of ['/','/welcome','/signup','/login','/workspace']){const html=await (await request(route)).text();assert.match(html,/src="\/assets\/greek-sanctuary\.webp"/);assert.doesNotMatch(html,/src="\/assets\/(guardian|horizon|citadel)\.webp"/);}
 });

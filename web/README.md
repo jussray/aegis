@@ -6,3 +6,5 @@ Founder rejected the first reference-derived composition. The second source desi
 
 ## Greek cinematic iteration
 Founder requested a Greek-derived original environment after rejecting the flat SVG. Rendered offline with Blender 4.3.2 Cycles CPU from original procedural geometry (fluted Doric shafts, marble pavement and pediment, bronze braziers and glass security portal), physical lights and volumetric haze. Reproducible renderer: web/art/render-sanctuary.py; static WebP source asset is served without external requests. Original public route assets and security behavior remain preserved. Visual acceptance is still required.
+
+The final render refines the lunar surface, procedural sky, reduced haze, physical amber/ice lighting and 128-sample Cycles pass. This installed Blender lacks OIDN, so `web/art/prepare-sanctuary.sh` applies reproducible NLMeans to the original render before WebP encoding, never to CI screenshots. Local mobile header is compact; hosted browser tests now require the initial CTA be fully visible at 390×844.

@@ -38,7 +38,11 @@ links.new(noise.outputs["Fac"],ramp.inputs["Fac"]);links.new(ramp.outputs["Color
 bronze=material("Aged bronze",(.24,.12,.045),.8,.28)
 gold=material("Burnished gold",(.64,.32,.08),.7,.24)
 warm=material("Amber torch glass",(.95,.32,.055),.05,.2,3.8)
-moon=material("Moonlight",(.66,.85,1),0,.2,3.8)
+moon=material("Textured lunar regolith",(.37,.43,.50),0,.88,.72)
+mn=moon.node_tree.nodes;ml=moon.node_tree.links
+mnoise=mn.new("ShaderNodeTexNoise");mnoise.inputs["Scale"].default_value=7;mnoise.inputs["Detail"].default_value=6;mnoise.inputs["Roughness"].default_value=.8
+mr=mn.new("ShaderNodeValToRGB");mr.color_ramp.elements[0].position=.20;mr.color_ramp.elements[0].color=(.17,.21,.26,1);mr.color_ramp.elements[1].position=.83;mr.color_ramp.elements[1].color=(.73,.78,.84,1)
+ml.new(mnoise.outputs["Fac"],mr.inputs["Fac"]); ml.new(mr.outputs["Color"],mn.get("Principled BSDF").inputs["Base Color"]);ml.new(mr.outputs["Color"],mn.get("Principled BSDF").inputs["Emission Color"])
 def cylinder(name,loc,radius,depth,mat,verts=64):
  bpy.ops.mesh.primitive_cylinder_add(vertices=verts,radius=radius,depth=depth,location=loc);o=bpy.context.object;o.name=name;o.data.materials.append(mat)
  mod=o.modifiers.new("Weathered edge","BEVEL");mod.width=.045;mod.segments=3;o.modifiers.new("Normals","WEIGHTED_NORMAL");return o
@@ -105,11 +109,15 @@ area("Warm architectural wash",(0,14,6),(0,16,12),450,(1,.53,.2),5)
 bpy.ops.mesh.primitive_uv_sphere_add(segments=48,ring_count=24,radius=2.7,location=(-7,48,27));bpy.context.object.data.materials.append(moon)
 # Principled volume: low haze in the hall, illuminated by physical light.
 fog=bpy.data.materials.new("Atmospheric volumetric haze");fog.use_nodes=True
-nodes=fog.node_tree.nodes;nodes.clear();v=nodes.new("ShaderNodeVolumePrincipled");v.inputs["Density"].default_value=.004;v.inputs["Anisotropy"].default_value=.35;v.inputs["Color"].default_value=(.53,.73,.94,1);outnode=nodes.new("ShaderNodeOutputMaterial");fog.node_tree.links.new(v.outputs["Volume"],outnode.inputs["Volume"])
+nodes=fog.node_tree.nodes;nodes.clear();v=nodes.new("ShaderNodeVolumePrincipled");v.inputs["Density"].default_value=.0014;v.inputs["Anisotropy"].default_value=.35;v.inputs["Color"].default_value=(.53,.73,.94,1);outnode=nodes.new("ShaderNodeOutputMaterial");fog.node_tree.links.new(v.outputs["Volume"],outnode.inputs["Volume"])
 cube("Haze field",(0,3,6),(22,51,12),fog,0)
 world=bpy.data.worlds.new("Black night");world.use_nodes=True;world.node_tree.nodes["Background"].inputs[0].default_value=(.008,.017,.035,1);world.node_tree.nodes["Background"].inputs[1].default_value=.12;scene.world=world
+# Broad procedural storm-sky bands, no downloaded textures.
+wn=world.node_tree.nodes;wl=world.node_tree.links;coords=wn.new("ShaderNodeTexCoord");noise=wn.new("ShaderNodeTexNoise");noise.inputs["Scale"].default_value=5;noise.inputs["Detail"].default_value=3;noise.inputs["Roughness"].default_value=.75
+wr=wn.new("ShaderNodeValToRGB");wr.color_ramp.elements[0].position=.24;wr.color_ramp.elements[0].color=(.001,.004,.010,1);wr.color_ramp.elements[1].position=.82;wr.color_ramp.elements[1].color=(.027,.048,.085,1)
+wl.new(coords.outputs["Normal"],noise.inputs["Vector"]);wl.new(noise.outputs["Fac"],wr.inputs["Fac"]);wl.new(wr.outputs["Color"],wn["Background"].inputs["Color"]);wn["Background"].inputs["Strength"].default_value=.4
 camera_data=bpy.data.cameras.new("Low architectural camera");camera=bpy.data.objects.new("Low architectural camera",camera_data);scene.collection.objects.link(camera);camera.location=(0,-22,2.75);camera.rotation_euler=(Vector((0,18,6.4))-camera.location).to_track_quat("-Z","Y").to_euler();camera_data.lens=23;scene.camera=camera
-scene.render.engine="CYCLES";scene.cycles.device="CPU";scene.cycles.samples=96;scene.cycles.use_denoising=False;scene.cycles.max_bounces=7;scene.cycles.volume_bounces=1
+scene.render.engine="CYCLES";scene.cycles.device="CPU";scene.cycles.samples=128;scene.cycles.use_denoising=False;scene.cycles.max_bounces=7;scene.cycles.volume_bounces=1
 scene.render.resolution_x=width;scene.render.resolution_y=width*9//16;scene.render.resolution_percentage=100
 scene.view_settings.view_transform="AgX";scene.render.image_settings.file_format="PNG";scene.render.filepath=out
 bpy.ops.render.render(write_still=True)

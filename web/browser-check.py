@@ -16,6 +16,9 @@ with sync_playwright() as p:
         assert page.evaluate("Array.from(document.images).every(i=>i.complete&&i.naturalWidth>0)")
         assert page.evaluate("document.documentElement.scrollWidth===innerWidth")
         assert page.evaluate("getComputedStyle(document.documentElement).scrollBehavior") == "auto"
+        if name == "mobile":
+            bounds = page.get_by_role("link", name="Explore capabilities").bounding_box()
+            assert bounds and bounds["y"] + bounds["height"] <= height, bounds
         page.screenshot(path=str(OUT / f"{name}-home.png"))
         page.keyboard.press("Tab")
         assert page.locator(":focus").inner_text() == "Skip to content"
