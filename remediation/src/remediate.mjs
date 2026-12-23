@@ -14,6 +14,7 @@
 import { createReceipt, validateReceipt } from "./receipt.mjs";
 import { buildWorkOrders } from "./ingest.mjs";
 import { buildProposals } from "./propose.mjs";
+import { containsSecret } from "./security/future-you-me.mjs";
 
 export const RUN_AT = "2026-12-02T14:30:00Z";
 export const APPLICATION = "aegis";
@@ -23,6 +24,7 @@ function slug(s) {
 }
 
 export function runRemediation({ p2Receipts, sarissaAssessments, sarissaReceipts }) {
+  if (containsSecret([p2Receipts, sarissaAssessments, sarissaReceipts])) throw new Error("blocked: secret material in remediation inputs");
   const workOrders = buildWorkOrders({ p2Receipts, sarissaAssessments, sarissaReceipts });
   const proposals = buildProposals(workOrders);
   const woById = new Map(workOrders.map((w) => [w.id, w]));
