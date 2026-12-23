@@ -20,3 +20,23 @@ test('original Greek sanctuary is primary on every public journey screen; legacy
  const art=await request('/assets/sanctuary.svg');assert.equal(art.status,200);assert.match(art.headers.get('content-type'),/image\/svg\+xml/);const svg=await art.text();assert.match(svg,/<svg/);assert.doesNotMatch(svg,/<script|<foreignObject|<image/);
  for(const route of ['/','/welcome','/signup','/login','/workspace']){const html=await (await request(route)).text();assert.match(html,/src="\/assets\/greek-sanctuary\.webp"/);assert.doesNotMatch(html,/src="\/assets\/(guardian|horizon|citadel)\.webp"/);}
 });
+
+test('public discovery is canonical, bounded and has matching visible FAQs',async()=>{
+ const root=await request('/');const html=await root.text();
+ assert.match(html,/<title>Aegis \| Human-Authorized Defensive Security<\/title>/);
+ assert.match(html,/<link rel="canonical" href="https:\/\/www\.aegis\.jussco\.company\/">/);
+ const schema=JSON.parse(html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1]);
+ const faq=schema['@graph'].find(x=>x['@type']==='FAQPage');
+ for(const {name,acceptedAnswer:{text}} of faq.mainEntity) {
+  assert.ok(html.includes('<summary>'+name+'</summary><p>'+text+'</p>'));
+ }
+ const sitemap=await request('/sitemap.xml');assert.equal(sitemap.status,200);assert.match(sitemap.headers.get('content-type'),/application\/xml/);
+ assert.deepEqual([... (await sitemap.text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]),['https://www.aegis.jussco.company/']);
+ const robotsTxt=await (await request('/robots.txt')).text();assert.ok(robotsTxt.includes('Sitemap: https://www.aegis.jussco.company/sitemap.xml'));
+ for(const p of ['/design-preview','/welcome','/signup','/login','/workspace','/health']){
+  const response=await request(p);assert.equal(response.headers.get('x-robots-tag'),'noindex, nofollow');
+  assert.ok(robotsTxt.includes('Disallow: '+p));
+  if(p!=='/health')assert.doesNotMatch(await response.text(),/application\/ld\+json/);
+ }
+ const llms=await request('/llms.txt');assert.equal(llms.status,200);assert.match(await llms.text(),/private runtime and account access are not connected/);
+});
