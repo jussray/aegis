@@ -1,0 +1,143 @@
+name: Aegis public Worker protected release
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/aegis-public-release*.mjs'
+      - '.github/workflows/public-worker-release.yml'
+  workflow_dispatch:
+    inputs:
+      expected_head_sha:
+        description: Exact reviewed current main SHA
+        required: true
+        type: string
+      candidate_run_id:
+        description: Successful exact-main Aegis public Worker candidate preparation run
+        required: true
+        type: string
+      expected_previous_version:
+        description: Current 100% aegis-public version (no automatic rollback or supersession)
+        required: true
+        type: string
+      confirm_serialized_release:
+        description: Confirm no competing Aegis public deployments; no provider atomic CAS is available
+        required: true
+        type: boolean
+      confirm_token_scope_review:
+        description: Confirm independent metadata review of dedicated least-privilege public release token; assertion is not provider proof
+        required: true
+        type: boolean
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: aegis-public-production
+  cancel-in-progress: false
+
+jobs:
+  contract:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - name: Verify exact unprivileged candidate contract
+        env:
+          EXPECTED_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD_SHA"
+          node --test web/worker.test.mjs scripts/aegis-public-candidate.test.mjs scripts/aegis-public-release.test.mjs
+
+  verify:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      EXPECTED_HEAD_SHA: ${{ inputs.expected_head_sha }}
+      CANDIDATE_RUN_ID: ${{ inputs.candidate_run_id }}
+      EXPECTED_PREVIOUS_VERSION: ${{ inputs.expected_previous_version }}
+      CONFIRM_SERIALIZED_RELEASE: ${{ inputs.confirm_serialized_release }}
+      CONFIRM_TOKEN_SCOPE_REVIEW: ${{ inputs.confirm_token_scope_review }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - name: Verify owner, exact main, existing protected production environment and prior preparation
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          node --test web/worker.test.mjs scripts/aegis-public-candidate.test.mjs scripts/aegis-public-release.test.mjs
+          node scripts/aegis-public-release.mjs gate
+      - name: Verify native archive digest before bounded exact ZIP extraction
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/aegis-public-release.mjs download
+      - name: Rebuild exact isolated public bundle without credentials and compare previous artifact
+        run: |
+          set -euo pipefail
+          npm install --prefix "$RUNNER_TEMP/aegis-wrangler" --no-audit --no-fund --save-exact wrangler@4.110.0
+          node scripts/aegis-public-candidate.mjs prepare "$RUNNER_TEMP/aegis-release-staged"
+          cd "$RUNNER_TEMP/aegis-release-staged/source"
+          WRANGLER_SEND_METRICS=false "$RUNNER_TEMP/aegis-wrangler/node_modules/.bin/wrangler" deploy --dry-run --config wrangler.toml --outdir "$RUNNER_TEMP/aegis-release-staged/bundle"
+      - name: Verify sealed source and independent dry-run bundle bytes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/aegis-public-release.mjs bundle
+
+  release:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    needs: verify
+    # The verify job rejects missing/unprotected environments before this job can enter.
+    environment: production
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      EXPECTED_HEAD_SHA: ${{ inputs.expected_head_sha }}
+      CANDIDATE_RUN_ID: ${{ inputs.candidate_run_id }}
+      EXPECTED_PREVIOUS_VERSION: ${{ inputs.expected_previous_version }}
+      CONFIRM_SERIALIZED_RELEASE: ${{ inputs.confirm_serialized_release }}
+      CONFIRM_TOKEN_SCOPE_REVIEW: ${{ inputs.confirm_token_scope_review }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - name: Recheck live main and protected environment after approval
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/aegis-public-release.mjs approval
+      - name: Re-verify exact independent approval and native archive digest before extraction
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/aegis-public-release.mjs download-approved
+      - name: Repeat exact public route tests and rebuild only approved sources without credentials
+        run: |
+          set -euo pipefail
+          node --test web/worker.test.mjs scripts/aegis-public-candidate.test.mjs scripts/aegis-public-release.test.mjs
+          npm install --prefix "$RUNNER_TEMP/aegis-wrangler" --no-audit --no-fund --save-exact wrangler@4.110.0
+          node scripts/aegis-public-candidate.mjs prepare "$RUNNER_TEMP/aegis-release-staged"
+          cd "$RUNNER_TEMP/aegis-release-staged/source"
+          WRANGLER_SEND_METRICS=false "$RUNNER_TEMP/aegis-wrangler/node_modules/.bin/wrangler" deploy --dry-run --config wrangler.toml --outdir "$RUNNER_TEMP/aegis-release-staged/bundle"
+      - name: Verify sealed source and independent dry-run bundle bytes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/aegis-public-release.mjs bundle
+      - name: Verify exact release scope, upload one candidate version, promote and read back
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.AEGIS_PUBLIC_CLOUDFLARE_API_TOKEN }}
+        run: node scripts/aegis-public-release.mjs release
