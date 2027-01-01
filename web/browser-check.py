@@ -16,6 +16,20 @@ with sync_playwright() as p:
         assert page.evaluate("Array.from(document.images).every(i=>i.complete&&i.naturalWidth>0)")
         assert page.evaluate("document.documentElement.scrollWidth===innerWidth")
         assert page.evaluate("getComputedStyle(document.documentElement).scrollBehavior") == "auto"
+        art = page.locator("#home .art")
+        assert art.evaluate("el => el.getAnimations().length") == 0
+        page.emulate_media(reduced_motion="no-preference")
+        assert art.evaluate("""el => {
+            const animations = el.getAnimations();
+            if (animations.length !== 1) return false;
+            const motion = animations[0];
+            const end = motion.effect.getComputedTiming().endTime;
+            if (!(end > 0 && end <= 5000)) return false;
+            motion.finish();
+            return getComputedStyle(el).transform === 'none';
+        }""")
+        page.emulate_media(reduced_motion="reduce")
+        assert page.evaluate("document.getAnimations().length") == 0
         if name == "mobile":
             bounds = page.get_by_role("link", name="Explore capabilities").bounding_box()
             assert bounds and bounds["y"] + bounds["height"] <= height, bounds

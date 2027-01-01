@@ -50,3 +50,9 @@ test('workflow package lane is manual, exact-main, dry-run, least privilege and 
   assert.match(workflow,/aegis-public\/source-receipt\.json/);
   assert.doesNotMatch(workflow,/runner\.temp \}\}\/aegis-public\/source(?:\s|$)/);
 });
+
+test('checkout contains the complete public Worker and its approved entry point', () => {
+  const checkout = Object.fromEntries(PUBLIC_FILES.map(path =>
+    [path, readFileSync(new URL('../' + path, import.meta.url))]));
+  assert.doesNotThrow(() => publicReceipt({...ctx, files: checkout}));
+});
